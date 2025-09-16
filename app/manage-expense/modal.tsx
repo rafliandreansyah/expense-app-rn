@@ -1,8 +1,7 @@
 import Form from "@/components/ManageExpense/Form";
-import Button from "@/components/UI/Button";
 import IconButton from "@/components/UI/IconButton";
 import { GlobalStyles } from "@/constants/styles";
-import { ExpenseContext } from "@/store/expense-context";
+import { ExpenseContext, ExpenseInput } from "@/store/expense-context";
 import { useLocalSearchParams, useNavigation } from "expo-router";
 import { useContext, useLayoutEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -10,10 +9,15 @@ import { StyleSheet, Text, View } from "react-native";
 export default function ManageExpenseScreen() {
   const expensesCtx = useContext(ExpenseContext);
   const { expenseId } = useLocalSearchParams();
+  console.log("id", expenseId);
   const navigation = useNavigation();
 
   const editedExpenseId = expenseId as string;
   const isEditing = !!editedExpenseId;
+
+  const selectedExpense = expensesCtx.expenses.find(
+    (expense) => expense.id === expenseId
+  );
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -30,19 +34,12 @@ export default function ManageExpenseScreen() {
     navigation.goBack();
   }
 
-  function confirmHandler() {
+  function confirmHandler(expenseData: ExpenseInput) {
+    console.log(expenseData);
     if (isEditing) {
-      expensesCtx.updateExpense(editedExpenseId, {
-        description: "Test!!!!",
-        amount: 29.99,
-        date: new Date("2022-05-20"),
-      });
+      expensesCtx.updateExpense(editedExpenseId, expenseData);
     } else {
-      expensesCtx.addExpense({
-        description: "Test",
-        amount: 19.99,
-        date: new Date("2022-05-19"),
-      });
+      expensesCtx.addExpense(expenseData);
     }
     navigation.goBack();
   }
@@ -50,15 +47,12 @@ export default function ManageExpenseScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Your Expense</Text>
-      <Form />
-      <View style={styles.buttons}>
-        <Button style={styles.button} mode="flat" onPress={cancelHandler}>
-          Cancel
-        </Button>
-        <Button style={styles.button} onPress={confirmHandler}>
-          {isEditing ? "Update" : "Add"}
-        </Button>
-      </View>
+      <Form
+        isEditing={isEditing}
+        cancelHandler={cancelHandler}
+        onSubmitHandler={confirmHandler}
+        defaultValue={selectedExpense}
+      />
       {isEditing && (
         <View style={styles.deleteContainer}>
           <IconButton
@@ -85,15 +79,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
     color: "white",
-  },
-  buttons: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  button: {
-    minWidth: 120,
-    marginHorizontal: 8,
   },
   deleteContainer: {
     marginTop: 16,

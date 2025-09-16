@@ -9,7 +9,7 @@ export interface Expense {
 }
 
 // Tipe untuk payload ketika menambah atau mengupdate expense
-interface ExpenseInput {
+export interface ExpenseInput {
   description: string;
   amount: number;
   date: Date;

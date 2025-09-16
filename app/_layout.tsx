@@ -1,10 +1,11 @@
 import { GlobalStyles } from "@/constants/styles";
+import ExpensesContextProvider from "@/store/expense-context";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
 export default function RootLayout() {
   return (
-    <>
+    <ExpensesContextProvider>
       <StatusBar style="light" />
       <Stack
         screenOptions={{
@@ -24,6 +25,6 @@ export default function RootLayout() {
           }}
         />
       </Stack>
-    </>
+    </ExpensesContextProvider>
   );
 }
